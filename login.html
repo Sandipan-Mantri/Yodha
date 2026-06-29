@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yodha — Enter the System</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── LOGIN PAGE SPECIFIC ── */
+body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+
+.auth-container {
+  width: 100%; max-width: 460px;
+  position: relative; z-index: 2;
+  animation: slideUp 0.6s ease;
+}
+
+/* Logo */
+.logo-wrap { text-align: center; margin-bottom: 36px; }
+.logo-symbol {
+  font-size: 56px; margin-bottom: 8px;
+  animation: float 3.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px #d4a01780);
+  display: block;
+}
+.logo-name {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 10vw, 72px);
+  font-weight: 900; color: var(--white);
+  letter-spacing: 12px; line-height: 1;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 40%, #fff 60%, var(--gold) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite, float 3.5s ease-in-out infinite;
+}
+.logo-tagline {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 6px; color: var(--teal); margin-top: 8px;
+  opacity: 0.8; text-transform: uppercase;
+}
+
+/* Tab system */
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.tab {
+  flex: 1; padding: 14px; text-align: center;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 4px; color: var(--text-dim); cursor: pointer;
+  border: 1px solid var(--border); border-bottom: none;
+  background: var(--panel); transition: var(--trans); text-transform: uppercase;
+  position: relative;
+}
+.tab:first-child { border-radius: var(--radius2) var(--radius2) 0 0; border-right: none; }
+.tab:last-child  { border-radius: 0 0 0 0; }
+.tab:last-child  { border-radius: var(--radius2) var(--radius2) 0 0; }
+.tab.active {
+  color: var(--gold2); background: #0e0b22;
+  border-color: var(--gold); border-bottom: 1px solid #0e0b22;
+  margin-bottom: -1px; z-index: 1;
+}
+.tab.active::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 2px; background: var(--gold);
+  box-shadow: var(--glow-gold);
+}
+
+/* Form card */
+.auth-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-top: none; border-radius: 0 0 var(--radius2) var(--radius2);
+  padding: 30px 30px 36px;
+}
+
+/* Form section separator */
+.form-sep {
+  display: flex; align-items: center; gap: 10px;
+  margin: 20px 0; font-family: var(--font-mono);
+  font-size: 9px; color: var(--text-dim); letter-spacing: 3px;
+}
+.form-sep::before, .form-sep::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* Bottom info */
+.auth-footer {
+  text-align: center; margin-top: 20px;
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-dim); letter-spacing: 1px;
+}
+
+/* Avatar pick label */
+.av-label {
+  font-family: var(--font-mono); font-size: 10px;
+  letter-spacing: 3px; color: var(--text-dim); margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* Strength bar */
+.strength-bar {
+  height: 4px; background: var(--border);
+  border-radius: 2px; overflow: hidden; margin-top: 6px;
+}
+.strength-fill {
+  height: 100%; border-radius: 2px;
+  transition: all 0.4s ease;
+}
+
+/* Decorative corner lines */
+.auth-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 40px; height: 40px;
+  border-top: 2px solid var(--gold); border-left: 2px solid var(--gold);
+  border-radius: 0;
+  pointer-events: none;
+}
+.auth-container { position: relative; }
+
+.page-login  { display: block; }
+.page-reg    { display: none; }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="scanlines"></div>
+<div class="particles" id="particles"></div>
+
+<div class="auth-container content">
+  <!-- Logo -->
+  <div class="logo-wrap">
+    <span class="logo-symbol">⚔️</span>
+    <div class="logo-name">YODHA</div>
+    <div class="logo-tagline">Warrior's Daily System</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <div class="tab active" id="tabLogin"  onclick="switchTab('login')">⚡ LOGIN</div>
+    <div class="tab"        id="tabReg"    onclick="switchTab('reg')">🗡 REGISTER</div>
+  </div>
+
+  <!-- LOGIN FORM -->
+  <div class="auth-card page-login" id="pageLogin">
+    <div class="msg error" id="loginErr"></div>
+    <div class="field">
+      <label>Warrior Name</label>
+      <input type="text" id="loginUser" placeholder="Enter your warrior name"
+             autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="loginPass" placeholder="Enter your password"
+               onkeydown="if(event.key==='Enter')doLogin()" style="padding-right:44px">
+        <button type="button" class="eye-btn" onclick="togglePassword('loginPass',this)">👁️</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-top:6px" onclick="doLogin()">
+      ⚡ ENTER THE SYSTEM
+    </button>
+    <div class="auth-footer">
+      No account? <span style="color:var(--gold);cursor:pointer" onclick="switchTab('reg')">Register here →</span>
+    </div>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div class="auth-card page-reg" id="pageReg">
+    <div class="msg error" id="regErr"></div>
+    <div class="field">
+      <label>Warrior Name</label>
+      <input type="text" id="regUser" placeholder="Choose your warrior name"
+             autocomplete="off" maxlength="20" oninput="checkUsername(this)">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input type="password" id="regPass" placeholder="Create a strong password"
+               style="padding-right:44px" oninput="checkStrength(this.value)">
+        <button type="button" class="eye-btn" onclick="togglePassword('regPass',this)">👁️</button>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <div class="input-wrap">
+        <input type="password" id="regPass2" placeholder="Repeat password"
+               style="padding-right:44px" onkeydown="if(event.key==='Enter')doRegister()">
+        <button type="button" class="eye-btn" onclick="togglePassword('regPass2',this)">👁️</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="av-label">Choose Your Avatar</div>
+      <div class="avatar-grid" id="avGrid"></div>
+    </div>
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:10px" onclick="doRegister()">
+      ⚔️ CREATE WARRIOR
+    </button>
+    <div class="auth-footer">
+      Already a warrior? <span style="color:var(--teal);cursor:pointer" onclick="switchTab('login')">Login →</span>
+    </div>
+  </div>
+</div>
+
+<!-- Shared elements -->
+<div class="toast" id="toast"></div>
+<div class="ach-popup" id="achPopup">
+  <div class="ach-ico" id="achIco">🏆</div>
+  <div><div class="ach-lbl">ACHIEVEMENT</div><div class="ach-name" id="achName">—</div></div>
+</div>
+
+<div class="dev-footer">Developed by <strong>Mantri_Ji</strong></div>
+
+<script src="app.js"></script>
+<script>
+checkAlreadyLoggedIn('index.html');
+
+let selectedAvatar = AVATARS[0];
+
+buildAvatarGrid('avGrid', selectedAvatar, av => { selectedAvatar = av; });
+
+function switchTab(tab) {
+  document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('tabReg').classList.toggle('active',   tab === 'reg');
+  document.getElementById('pageLogin').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('pageReg').style.display   = tab === 'reg'   ? 'block' : 'none';
+  Sound.play('click');
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+  Sound.play('error');
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function clearErr(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+/* ── LOGIN ── */
+function doLogin() {
+  const u = normalizeUsername(document.getElementById('loginUser').value);
+  const p = document.getElementById('loginPass').value;
+  clearErr('loginErr');
+  if (!u || !p) { showErr('loginErr', 'Fill in all fields.'); return; }
+  const record = findUserRecord(u);
+  if (!record) { showErr('loginErr', 'Warrior not found. Please register.'); return; }
+  if (record.user.ph !== simpleHash(p)) { showErr('loginErr', 'Wrong password. Try again.'); return; }
+  Sound.play('unlock');
+  setActiveUser(record.key);
+  showToast('⚡ Welcome back, ' + record.key + '!', 'green');
+  setTimeout(() => { window.location.href = 'index.html'; }, 800);
+}
+
+/* ── REGISTER ── */
+function doRegister() {
+  const u   = normalizeUsername(document.getElementById('regUser').value);
+  const p   = document.getElementById('regPass').value;
+  const p2  = document.getElementById('regPass2').value;
+  clearErr('regErr');
+  if (!u || !p || !p2)  { showErr('regErr', 'Fill in all fields.');                return; }
+  if (u.length < 3)     { showErr('regErr', 'Name must be at least 3 characters.'); return; }
+  if (!/^[a-zA-Z0-9 _-]+$/.test(u)) {
+    showErr('regErr', 'Use only letters, numbers, spaces, hyphen, or underscore.');
+    return;
+  }
+  if (p.length < 4)     { showErr('regErr', 'Password must be at least 4 characters.'); return; }
+  if (p !== p2)         { showErr('regErr', 'Passwords do not match.');              return; }
+  const users = getUsers();
+  if (findUserRecord(u)) { showErr('regErr', 'That warrior name already exists.');    return; }
+
+  users[u] = {
+    ph: simpleHash(p),
+    avatar: selectedAvatar,
+    joinDate: new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }),
+    bio: 'A warrior on the rise.',
+    gameData: freshGameData(),
+  };
+  saveUsers(users);
+  setActiveUser(u);
+  Sound.play('levelup');
+  showToast('⚔️ Warrior created! Welcome, ' + u, 'green');
+  setTimeout(() => { window.location.href = 'index.html'; }, 900);
+}
+
+/* ── USERNAME CHECK ── */
+function checkUsername(inp) {
+  const u = normalizeUsername(inp.value);
+  const existing = findUserRecord(u);
+  inp.style.borderColor = (u.length >= 3 && !existing) ? 'var(--green)' : (existing ? 'var(--crimson)' : '');
+}
+
+/* ── PASSWORD STRENGTH ── */
+function checkStrength(p) {
+  const fill = document.getElementById('strengthFill');
+  let score = 0;
+  if (p.length >= 4)  score++;
+  if (p.length >= 8)  score++;
+  if (/[A-Z]/.test(p)) score++;
+  if (/[0-9]/.test(p)) score++;
+  if (/[^a-zA-Z0-9]/.test(p)) score++;
+  const pct    = (score / 5) * 100;
+  const colors = ['#c0392b','#e67e22','#f0c040','#27ae60','#00c9b1'];
+  fill.style.width = pct + '%';
+  fill.style.background = colors[Math.min(score-1, 4)] || '#2a1f50';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yodha — Daily Missions</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── INDEX PAGE SPECIFIC ── */
+.wrap { max-width: 960px; margin: 0 auto; padding: 16px 20px 40px; }
+
+/* NAV BAR */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0 18px; border-bottom: 1px solid var(--border);
+  margin-bottom: 22px; flex-wrap: wrap; gap: 10px;
+}
+.nav-logo {
+  font-family: var(--font-display); font-size: 24px; font-weight: 900;
+  color: var(--white); letter-spacing: 8px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2), var(--white));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.profile-btn {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 40px; padding: 7px 16px 7px 10px;
+  cursor: pointer; transition: var(--trans);
+}
+.profile-btn:hover { border-color: var(--gold); box-shadow: var(--glow-gold); }
+.profile-btn .nav-av { font-size: 22px; line-height: 1; }
+.profile-btn .nav-info .nav-name {
+  font-family: var(--font-display); font-size: 13px;
+  color: var(--white); letter-spacing: 1px;
+}
+.profile-btn .nav-info .nav-rank {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--gold); letter-spacing: 2px;
+}
+
+/* CLOCK */
+.clock-section { text-align: center; margin-bottom: 22px; }
+.clock {
+  font-family: var(--font-mono); font-size: clamp(26px,5.5vw,52px);
+  font-weight: 700; color: var(--teal);
+  text-shadow: var(--glow-teal); letter-spacing: 6px;
+  animation: glow-pulse-teal 2s ease-in-out infinite;
+}
+.clock-date {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim); letter-spacing: 4px; margin-top: 4px;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: flex; gap: 10px; justify-content: center;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+
+/* ACTIVE BANNER */
+.active-banner {
+  background: linear-gradient(135deg, #0e0b22 0%, #080618 100%);
+  border: 1px solid var(--purple2);
+  border-left: 3px solid var(--purple2);
+  border-radius: var(--radius2); padding: 18px 22px;
+  margin-bottom: 18px; display: flex; align-items: center; gap: 18px;
+  flex-wrap: wrap; animation: glow-pulse-banner 2.5s ease-in-out infinite;
+  position: relative; overflow: hidden;
+}
+.active-banner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, #6c3fc408 0%, transparent 60%);
+  pointer-events: none;
+}
+.ab-icon { font-size: 32px; flex-shrink: 0; }
+.ab-info { flex: 1; min-width: 140px; }
+.ab-label {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--purple2); letter-spacing: 4px; margin-bottom: 4px;
+}
+.ab-name {
+  font-family: var(--font-display); font-size: 18px;
+  font-weight: 700; color: var(--white);
+}
+.ab-time {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim); margin-top: 3px;
+}
+.ab-cd {
+  font-family: var(--font-mono); font-size: 12px;
+  margin-top: 5px; font-weight: 700;
+}
+.cd-wait   { color: var(--text-dim); }
+.cd-open   { color: var(--green2); }
+.cd-closed { color: var(--crimson2); }
+
+.complete-btn {
+  background: linear-gradient(135deg, var(--purple) 0%, var(--crimson) 100%);
+  border: none; border-radius: var(--radius); padding: 12px 24px;
+  color: #fff; font-family: var(--font-mono); font-size: 11px;
+  font-weight: 700; letter-spacing: 3px; cursor: pointer;
+  text-transform: uppercase; transition: var(--trans); white-space: nowrap;
+  box-shadow: 0 4px 20px #6c3fc440;
+}
+.complete-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 6px 30px #6c3fc470, var(--glow-purple); }
+.complete-btn:disabled {
+  background: #1a1530; color: #3a3060;
+  cursor: not-allowed; transform: none; box-shadow: none;
+}
+
+/* PROGRESS CARDS */
+.prog-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 12px; margin-bottom: 20px;
+}
+.prog-card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius2); padding: 16px; text-align: center;
+  transition: var(--trans);
+}
+.prog-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+.prog-card .pc-label {
+  font-family: var(--font-mono); font-size: 9px;
+  letter-spacing: 3px; color: var(--text-dim);
+  margin-bottom: 10px; text-transform: uppercase;
+}
+.xp-nums {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-dim); margin-top: 6px;
+}
+
+/* CONTROLS */
+.controls {
+  display: flex; gap: 10px; justify-content: flex-end;
+  margin-bottom: 18px; flex-wrap: wrap;
+}
+
+.surface-card {
+  background: linear-gradient(180deg, rgba(18,33,54,0.88), rgba(10,19,34,0.82));
+  border: 1px solid rgba(148,163,184,0.18);
+  border-radius: 22px;
+  box-shadow: 0 18px 48px rgba(2, 8, 20, 0.28);
+  backdrop-filter: blur(20px);
+}
+
+.hero-shell {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.hero-main, .hero-side {
+  padding: 22px;
+}
+
+.hero-kicker, .section-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 42px);
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+
+.hero-copy {
+  color: var(--text-dim);
+  font-size: 15px;
+  max-width: 56ch;
+}
+
+.hero-metrics {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.metric-pill {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(148,163,184,0.14);
+}
+
+.metric-pill .metric-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.metric-pill .metric-value {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--white);
+  margin-top: 2px;
+}
+
+.routine-studio {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.routine-form-grid {
+  display: grid;
+  grid-template-columns: 1.4fr .6fr .8fr .8fr .7fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.routine-note-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+
+.routine-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.routine-manager-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.routine-manage-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(148,163,184,0.14);
+}
+
+.routine-manage-item .rm-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: rgba(84,212,194,0.10);
+}
+
+.routine-manage-item .rm-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--white);
+}
+
+.routine-manage-item .rm-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.routine-manage-item .rm-note {
+  color: var(--text-dim);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.rm-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* QUEST LIST */
+.quest-item {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius2); padding: 15px 18px;
+  display: flex; align-items: center; gap: 14px;
+  transition: var(--trans); position: relative;
+  overflow: hidden; margin-bottom: 8px;
+}
+.quest-item::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--border);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.quest-item.s-open::before   { background: var(--purple2); box-shadow: 0 0 10px var(--purple2); }
+.quest-item.s-open { border-color: #6c3fc440; background: linear-gradient(135deg, #0e0b22, var(--panel)); }
+.quest-item.s-done::before   { background: var(--green2); }
+.quest-item.s-done { border-color: #27ae6020; opacity: 0.6; }
+.quest-item.s-missed::before { background: var(--crimson2); }
+.quest-item.s-missed { border-color: #c0392b20; opacity: 0.5; }
+.quest-item.s-waiting::before{ background: var(--border2); }
+.quest-item.s-locked { opacity: 0.2; }
+
+.qi-num {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim); min-width: 24px; font-weight: 700;
+}
+.qi-icon { font-size: 22px; min-width: 30px; text-align: center; }
+.qi-det  { flex: 1; }
+.qi-title {
+  font-family: var(--font-display); font-size: 15px;
+  color: var(--white); display: flex; align-items: center;
+  gap: 8px; flex-wrap: wrap;
+}
+.qi-range {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--text-dim); margin-top: 3px;
+}
+.qi-xp {
+  font-family: var(--font-mono); font-size: 11px;
+  color: var(--gold-dim); font-weight: 700;
+  text-align: right; min-width: 50px;
+}
+.qi-status { font-size: 18px; min-width: 22px; text-align: center; }
+
+/* CUSTOM QUEST SECTION */
+.add-task-row {
+  display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.add-task-row input {
+  flex: 1; min-width: 120px;
+  background: #05040e; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 9px 14px;
+  color: var(--white); font-family: var(--font-body); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.add-task-row input:focus { border-color: var(--purple2); }
+.add-task-row input::placeholder { color: var(--text-dim); font-size: 12px; }
+.add-task-row select {
+  background: #05040e; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 9px 10px;
+  color: var(--text); font-family: var(--font-mono);
+  font-size: 11px; outline: none; cursor: pointer;
+}
+.custom-qi {
+  display: flex; align-items: center; gap: 12px;
+  background: #080618; border: 1px solid #1c1435;
+  border-left: 3px solid var(--teal); border-radius: var(--radius);
+  padding: 12px 16px; margin-bottom: 7px;
+  transition: var(--trans);
+}
+.custom-qi.done-c { border-left-color: var(--green2); opacity: 0.6; }
+.custom-qi .cq-check {
+  width: 20px; height: 20px; border-radius: 4px;
+  border: 2px solid var(--teal); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0; transition: var(--trans);
+  background: transparent;
+}
+.custom-qi.done-c .cq-check { border-color: var(--green2); background: #27ae6030; }
+.custom-qi .cq-title {
+  flex: 1; font-family: var(--font-body); font-size: 14px;
+  font-weight: 600; color: var(--white);
+}
+.custom-qi.done-c .cq-title { text-decoration: line-through; color: var(--text-dim); }
+.custom-qi .cq-del {
+  background: none; border: none; color: var(--text-dim);
+  font-size: 14px; cursor: pointer; padding: 2px 6px;
+  border-radius: 3px; transition: color 0.2s;
+}
+.custom-qi .cq-del:hover { color: var(--crimson2); }
+.custom-qi .cq-tag {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--teal); letter-spacing: 1px;
+  background: #00c9b115; padding: 2px 7px;
+  border-radius: 3px;
+}
+
+/* PROFILE MODAL */
+.pm-hero {
+  background: linear-gradient(160deg, #0e0b22 0%, #120828 60%, #180a1a 100%);
+  padding: 36px 30px 28px; text-align: center;
+  position: relative; border-bottom: 1px solid var(--border);
+}
+.pm-hero-bg {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.pm-hero-bg::before {
+  content: '';
+  position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(ellipse, #6c3fc415 0%, transparent 70%);
+}
+.pm-close-btn {
+  position: absolute; top: 14px; right: 14px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 5px 12px;
+  color: var(--text-dim); font-family: var(--font-mono);
+  font-size: 10px; cursor: pointer; transition: var(--trans); letter-spacing: 2px;
+}
+.pm-close-btn:hover { border-color: var(--crimson); color: var(--crimson2); }
+
+.pm-avatar {
+  font-size: 72px; display: block; margin-bottom: 14px;
+  filter: drop-shadow(0 0 20px #d4a01780);
+  animation: float 3.5s ease-in-out infinite;
+}
+.pm-name {
+  font-family: var(--font-display); font-size: 24px;
+  font-weight: 900; color: var(--white); letter-spacing: 4px;
+}
+.pm-bio {
+  font-family: var(--font-body); font-size: 13px;
+  color: var(--text-dim); margin-top: 6px; font-style: italic;
+}
+.pm-rank-badge {
+  display: inline-block; margin-top: 14px;
+  font-family: var(--font-display); font-size: 16px; font-weight: 900;
+  padding: 7px 24px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  color: #000; letter-spacing: 5px;
+  box-shadow: var(--glow-gold);
+}
+.pm-joined {
+  font-family: var(--font-mono); font-size: 10px;
+  color: var(--text-dim); margin-top: 10px; letter-spacing: 3px;
+}
+
+.pm-stats-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px;
+}
+.pm-stat {
+  background: #05040e; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 10px; text-align: center;
+  transition: var(--trans);
+}
+.pm-stat:hover { border-color: var(--border2); }
+
+/* Edit section */
+.edit-row {
+  display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+}
+.edit-row input {
+  flex: 1; min-width: 140px;
+  background: #05040e; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px;
+  color: var(--white); font-family: var(--font-body); font-size: 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.edit-row input:focus { border-color: var(--purple2); }
+
+/* Weekly chart */
+.week-chart {
+  display: flex; gap: 6px; align-items: flex-end;
+  height: 80px; padding: 0 4px;
+}
+.week-bar-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+}
+.week-bar-inner {
+  flex: 1; width: 100%; display: flex; align-items: flex-end;
+}
+.week-bar {
+  width: 100%; border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--teal) 0%, var(--teal-dim) 100%);
+  box-shadow: var(--glow-teal); min-height: 3px;
+  transition: height 1s cubic-bezier(0.4,0,0.2,1);
+}
+.week-bar.zero { background: var(--border); box-shadow: none; }
+.week-day {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--text-dim); letter-spacing: 1px;
+}
+.week-xp {
+  font-family: var(--font-mono); font-size: 9px;
+  color: var(--teal); letter-spacing: 1px;
+}
+
+/* History strip */
+.hist-strip { display: flex; gap: 5px; }
+.hday {
+  flex: 1; height: 32px; border-radius: var(--radius);
+  background: #05040e; border: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px;
+  font-family: var(--font-mono); font-size: 9px; color: var(--text-dim);
+}
+.hday.perfect { background: #27ae6018; border-color: #27ae6040; color: var(--green2); }
+.hday.partial { background: #d4a01715; border-color: #d4a01740; color: var(--gold-dim); }
+.hday.failed  { background: #c0392b10; border-color: #c0392b30; color: var(--crimson2); }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .hero-shell { grid-template-columns: 1fr; }
+  .prog-grid { grid-template-columns: 1fr 1fr; }
+  .pm-stats-grid { grid-template-columns: repeat(2,1fr); }
+  .week-chart { height: 60px; }
+  .routine-form-grid { grid-template-columns: 1fr 1fr; }
+  .routine-note-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 450px) {
+  .prog-grid { grid-template-columns: 1fr; }
+  .active-banner { flex-direction: column; align-items: flex-start; }
+  .complete-btn { width: 100%; }
+  .routine-form-grid { grid-template-columns: 1fr; }
+  .routine-manage-item { grid-template-columns: 1fr; }
+  .rm-actions { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="scanlines"></div>
+<div class="particles" id="particles"></div>
+
+<div class="wrap content">
+
+  <!-- TOP NAV -->
+  <div class="topnav">
+    <div class="nav-logo">⚔ YODHA</div>
+    <div class="nav-right">
+      <div class="profile-btn" onclick="openProfile()">
+        <div class="nav-av" id="navAv">⚔️</div>
+        <div class="nav-info">
+          <div class="nav-name" id="navName">Warrior</div>
+          <div class="nav-rank" id="navRank">RANK E</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="padding:8px 16px;font-size:10px" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </div>
+
+  <div class="hero-shell">
+    <div class="hero-main surface-card">
+      <div class="hero-kicker">Daily Focus System</div>
+      <div class="hero-title">Build a routine that actually matches your day.</div>
+      <div class="hero-copy">Create your own blocks, tune the timing, and maintain your routine manually without losing the XP and streak tracking that already powers Yodha.</div>
+      <div class="hero-metrics">
+        <div class="metric-pill">
+          <div class="metric-label">Live Clock</div>
+          <div class="metric-value" id="clock">--:--:-- --</div>
+        </div>
+        <div class="metric-pill">
+          <div class="metric-label">Today</div>
+          <div class="metric-value" id="clockDate">INITIALIZING...</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-side surface-card">
+      <div class="section-kicker">Routine Health</div>
+      <div class="big-num teal" id="routineCountCard">0</div>
+      <div class="big-lbl">Active Blocks</div>
+      <div style="height:12px"></div>
+      <div class="big-num" id="routineXpCard">0</div>
+      <div class="big-lbl">Daily Routine XP</div>
+    </div>
+  </div>
+
+  <!-- STATS CHIPS -->
+  <div class="stats-row stagger" id="statsRow">
+    <div class="chip teal"><span class="l">XP</span><span class="v" id="sXp">0</span></div>
+    <div class="chip"><span class="l">LVL</span><span class="v" id="sLvl">1</span></div>
+    <div class="chip green"><span class="l">STREAK</span><span class="v" id="sStr">0🔥</span></div>
+    <div class="chip"><span class="l">RANK</span><span class="v" id="sRank">E</span></div>
+    <div class="chip crimson"><span class="l">PENALTIES</span><span class="v" id="sPen">0</span></div>
+  </div>
+
+  <!-- ACTIVE BANNER -->
+  <div class="active-banner" id="activeBanner">
+    <div class="ab-icon" id="abIcon">⏳</div>
+    <div class="ab-info">
+      <div class="ab-label">▶ CURRENT ROUTINE BLOCK</div>
+      <div class="ab-name"  id="abName">LOADING...</div>
+      <div class="ab-time"  id="abTime"></div>
+      <div class="ab-cd"    id="abCd"></div>
+    </div>
+    <button class="complete-btn" id="completeBtn" onclick="tryComplete()">COMPLETE ✓</button>
+  </div>
+
+  <!-- PROGRESS GRID -->
+  <div class="prog-grid">
+    <div class="prog-card">
+      <div class="pc-label">Daily Progress</div>
+      <div class="xp-bar-wrap" style="height:8px;margin:8px 0">
+        <div class="xp-bar-fill" id="progBar" style="width:0%"></div>
+      </div>
+      <div class="xp-nums">
+        <span id="progDone">0 done</span>
+        <span id="progTotal">/ 0 blocks</span>
+      </div>
+    </div>
+    <div class="prog-card">
+      <div class="pc-label">Today XP</div>
+      <div class="big-num teal" id="todayXp">0</div>
+      <div class="big-lbl">POINTS</div>
+    </div>
+    <div class="prog-card">
+      <div class="pc-label">Total XP</div>
+      <div class="big-num" id="totalXp">0</div>
+      <div class="big-lbl">LIFETIME</div>
+    </div>
+    <div class="prog-card">
+      <div class="pc-label">Penalties</div>
+      <div class="big-num crimson" id="penCard">0</div>
+      <div class="big-lbl">TODAY</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="btn btn-ghost" onclick="resetDay()" style="font-size:10px;padding:8px 16px">↺ RESET DAY</button>
+  </div>
+
+  <div class="routine-studio surface-card">
+    <div class="sec-hdr"><span class="dot" style="background:var(--teal);box-shadow:var(--glow-teal)"></span> Routine Studio</div>
+    <div class="routine-form-grid">
+      <div class="field" style="margin-bottom:0">
+        <label>Block Title</label>
+        <input type="text" id="routineTitle" placeholder="Morning deep work">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Icon</label>
+        <input type="text" id="routineIcon" placeholder="🧠" maxlength="4" style="text-align:center">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Start</label>
+        <input type="time" id="routineStart" value="09:00">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>End</label>
+        <input type="time" id="routineEnd" value="10:00">
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>XP</label>
+        <select id="routineXp">
+          <option value="20">20 XP</option>
+          <option value="40" selected>40 XP</option>
+          <option value="60">60 XP</option>
+          <option value="100">100 XP</option>
+          <option value="150">150 XP</option>
+        </select>
+      </div>
+    </div>
+    <div class="routine-note-row">
+      <div class="field" style="margin-bottom:0">
+        <label>Note</label>
+        <input type="text" id="routineNote" placeholder="What matters in this block?" maxlength="90">
+      </div>
+      <div class="routine-actions">
+        <input type="hidden" id="routineEditId">
+        <button class="btn btn-primary" type="button" onclick="saveRoutineItem()">Save Block</button>
+        <button class="btn btn-ghost" type="button" onclick="resetRoutineForm()">Clear</button>
+      </div>
+    </div>
+    <div id="routineManagerList" class="routine-manager-list"></div>
+  </div>
+
+  <!-- DEFAULT QUESTS -->
+  <div class="sec-hdr"><span class="dot"></span> Daily Routine</div>
+  <div id="questList" class="stagger"></div>
+
+  <div class="divider" style="margin-top:30px"><span>YODHA SYSTEM</span></div>
+  <div id="quoteEl" style="text-align:center;font-family:var(--font-body);font-size:14px;font-style:italic;color:var(--text-dim);padding:14px 0;letter-spacing:.5px"></div>
+</div>
+
+<!-- ═══════ PROFILE MODAL ═══════ -->
+<div class="overlay" id="profileOv">
+  <div class="modal gold" style="max-width:600px">
+    <div class="pm-hero">
+      <div class="pm-hero-bg"></div>
+      <button class="pm-close-btn" onclick="closeOverlay('profileOv')">✕ CLOSE</button>
+      <span class="pm-avatar" id="pmAv">⚔️</span>
+      <div class="pm-name"  id="pmName">Warrior</div>
+      <div class="pm-bio"   id="pmBio">A warrior on the rise.</div>
+      <div class="pm-rank-badge" id="pmBadge">RANK E</div>
+      <div class="pm-joined" id="pmJoined">JOINED —</div>
+    </div>
+    <div class="modal-body">
+      <!-- Stats -->
+      <div class="sec-hdr" style="margin-bottom:12px"><span class="dot"></span>Statistics</div>
+      <div class="pm-stats-grid" id="pmStatsGrid"></div>
+
+      <!-- XP to next rank -->
+      <div class="sec-hdr" style="margin-top:18px;margin-bottom:10px"><span class="dot" style="background:var(--teal);box-shadow:var(--glow-teal)"></span>Rank Progress</div>
+      <div class="xp-bar-wrap" style="height:8px;margin-bottom:8px">
+        <div class="xp-bar-fill" id="pmRankBar" style="width:0%"></div>
+      </div>
+      <div class="xp-nums"><span id="pmXpCur">0 XP</span><span id="pmXpNxt">—</span></div>
+
+      <!-- Weekly chart -->
+      <div class="sec-hdr" style="margin-top:22px;margin-bottom:12px"><span class="dot" style="background:var(--purple2);box-shadow:var(--glow-purple)"></span>Weekly XP Chart</div>
+      <div class="week-chart" id="weekChart"></div>
+
+      <!-- 7-day history -->
+      <div class="sec-hdr" style="margin-top:20px;margin-bottom:10px"><span class="dot" style="background:var(--green2);box-shadow:var(--glow-green)"></span>Last 7 Days</div>
+      <div class="hist-strip" id="histStrip"></div>
+
+      <div class="sec-hdr" style="margin-top:20px;margin-bottom:10px"><span class="dot" style="background:var(--crimson2);box-shadow:var(--glow-crimson)"></span>Punishment Skips</div>
+      <div id="skipHistoryList" style="display:grid;gap:8px"></div>
+
+      <!-- EDIT PROFILE -->
+      <div class="sec-hdr" style="margin-top:22px;margin-bottom:12px"><span class="dot" style="background:var(--gold);box-shadow:var(--glow-gold)"></span>Edit Profile</div>
+      <div class="edit-row">
+        <input type="text" id="editName" placeholder="Change warrior name" maxlength="20">
+        <input type="text" id="editBio"  placeholder="Change bio / motto" maxlength="60">
+      </div>
+      <div class="sec-hdr" style="margin-bottom:10px"><span class="dot"></span>Change Avatar</div>
+      <div class="avatar-grid" id="editAvGrid"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-gold" onclick="saveProfile()">💾 SAVE PROFILE</button>
+      <button class="btn btn-ghost" onclick="closeOverlay('profileOv')">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PUNISHMENT MODAL ═══════ -->
+<div class="overlay" id="punishOv">
+  <div class="modal danger">
+    <div class="modal-head">
+      <div class="modal-ico">💀</div>
+      <div class="modal-title">PENALTY ASSIGNED</div>
+      <div class="modal-sub" id="punishReason">ROUTINE WINDOW EXPIRED</div>
+    </div>
+    <div class="modal-body">
+      <div class="punish-box">
+        <div class="pl">⚠ MANDATORY PUNISHMENT</div>
+        <div class="pt" id="punishTask">—</div>
+        <div class="punish-proof-text" id="punishProofText">—</div>
+      </div>
+      <div class="punish-live">
+        <div class="punish-proof-head">
+          <div class="cam-pill" id="punishRankLabel">Rank E · Light</div>
+          <div class="cam-pill" id="punishFocusState">Focus locked</div>
+        </div>
+        <div class="punish-progress-wrap">
+          <div class="punish-progress-head">
+            <div>
+              <div class="punish-progress-label">Punishment Verification</div>
+              <div class="punish-help" id="punishHelp">Stay on this screen, let the timer run, and finish the confirmation step.</div>
+            </div>
+            <div class="punish-progress-time" id="punishTimer">00:00</div>
+          </div>
+          <div class="punish-progress-bar">
+            <div class="punish-progress-fill" id="punishProgressFill"></div>
+          </div>
+          <div class="punish-checks">
+            <label class="punish-check">
+              <input type="checkbox" id="punishReadyCheck">
+              <span>I understand this punishment and I will complete it honestly.</span>
+            </label>
+            <label class="punish-check">
+              <input type="checkbox" id="punishDoneCheck">
+              <span>I completed this punishment in real life.</span>
+            </label>
+          </div>
+          <div class="field" style="margin:12px 0 0">
+            <label>Type To Confirm</label>
+            <input type="text" id="punishProofInput" placeholder="Type DONE when finished" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="punishDoneBtn" onclick="completePunishmentProof()" disabled>Finish Punishment</button>
+      <button class="btn btn-ghost" type="button" onclick="skipPunishment()">Skip Punishment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOO EARLY MODAL ═══════ -->
+<div class="overlay" id="earlyOv">
+  <div class="modal warn">
+    <div class="modal-head">
+      <div class="modal-ico">⏰</div>
+      <div class="modal-title">TOO EARLY</div>
+      <div class="modal-sub" id="earlyMsg">Mission has not started yet.</div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeOverlay('earlyOv')">UNDERSTOOD</button></div>
+  </div>
+</div>
+
+<!-- ═══════ COMPLETE MODAL ═══════ -->
+<div class="overlay" id="completeOv">
+  <div class="modal success">
+    <div class="modal-head">
+      <div class="modal-ico" id="sucIcon">✅</div>
+      <div class="modal-title" id="sucTitle">BLOCK COMPLETE</div>
+      <div class="modal-sub"   id="sucSub">WELL DONE, WARRIOR</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-success" onclick="closeOverlay('completeOv')">CONTINUE →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shared -->
+<div class="toast"     id="toast"></div>
+<div class="ach-popup" id="achPopup">
+  <div class="ach-ico" id="achIco">🏆</div>
+  <div><div class="ach-lbl">ACHIEVEMENT UNLOCKED</div><div class="ach-name" id="achName">—</div></div>
+</div>
+
+<div class="dev-footer">Developed by <strong>Mantri_Ji</strong></div>
+
+<script src="app.js"></script>
+<script>
+/* ── AUTH GUARD ── */
+const currentUser = requireAuth('login.html');
+if (!currentUser) throw new Error('Not logged in');
+
+/* ── LOAD STATE ── */
+let G = null;
+
+function isLegacyRoutineItem(item = {}) {
+  const legacyIds = new Set(['wakeup','meditate','exercise','breakfast','work','lunch','funtime','dinner','sleep']);
+  // Only remove the old built-in IDs so user-created blocks like "Sleep" are preserved.
+  return legacyIds.has(item.id) || String(item.id || '').startsWith('default_');
+}
+
+function loadG() {
+  const users = getUsers();
+  const u = users[currentUser];
+  if (!u) { window.location.href = 'login.html'; return; }
+  G = u.gameData || freshGameData();
+  if (!Array.isArray(G.routine)) G.routine = [];
+  G.routine = G.routine.filter(item => !isLegacyRoutineItem(item));
+  if (!G.routineEffectiveDate) {
+    if (G.routine.length > 0) {
+      G.routineEffectiveDate = new Date().toISOString().slice(0,10);
+    }
+  }
+  if (G.routine.length === 0) G.routineEffectiveDate = null;
+  G.routine = sortRoutineItems(G.routine.map(item => normalizeRoutineItem(item)));
+  if (!G.history)       G.history       = {};
+  if (!Array.isArray(G.skipHistory)) G.skipHistory = [];
+  if (!G.weeklyXp)      G.weeklyXp      = {};
+  if (!G.questsDone)    G.questsDone    = 0;
+  if (!G.daysActive)    G.daysActive    = 0;
+}
+function saveG() {
+  const users = getUsers();
+  if (!users[currentUser]) return;
+  users[currentUser].gameData = G;
+  saveUsers(users);
+}
+function getMeta() { return getUsers()[currentUser] || {}; }
+function saveMeta(patch) {
+  const users = getUsers();
+  Object.assign(users[currentUser], patch);
+  saveUsers(users);
+}
+
+function getRoutine() {
+  return sortRoutineItems((G.routine || []).map(item => normalizeRoutineItem(item)));
+}
+
+function totalRoutineXp() {
+  return getRoutine().reduce((sum, item) => sum + (Number(item.xp) || 0), 0);
+}
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function isRoutineActiveToday() {
+  if (!G.routine || G.routine.length === 0) return false;
+  if (!G.routineEffectiveDate) return false;
+  return todayKey() >= G.routineEffectiveDate;
+}
+
+function setRoutineEffectiveTomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  G.routineEffectiveDate = d.toISOString().slice(0,10);
+}
+
+function getCarryOverOvernightState() {
+  const carryStatus = {};
+  const carryMissed = {};
+  const now = nowTime();
+  getRoutine().forEach(q => {
+    if (!isOvernightRoutine(q)) return;
+    const endMinutes = timeToMinutes(q.end24);
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    if (currentMinutes < endMinutes) {
+      if (G.status[q.id]) carryStatus[q.id] = G.status[q.id];
+      if (G.missedFired[q.id]) carryMissed[q.id] = G.missedFired[q.id];
+    }
+  });
+  return { carryStatus, carryMissed };
+}
+
+/* ── PHASE LOGIC ── */
+function phase(q) {
+  if (!isRoutineActiveToday()) return 'scheduled';
+  if (G.status[q.id] === 'done')   return 'done';
+  if (G.status[q.id] === 'missed') return 'missed';
+  const n = nowTime();
+  const { start: st, end: en } = getRoutineWindow(q, n);
+  if (n < st) return 'waiting';
+  if (n < en) return 'open';
+  return 'missed';
+}
+function focusQuest() {
+  if (!isRoutineActiveToday()) return null;
+  const all = getRoutine();
+  for (const q of all) {
+    const p = phase(q);
+    if (p === 'waiting' || p === 'open') return q;
+  }
+  return null;
+}
+
+function getQuestById(id) {
+  return getRoutine().find(q => q.id === id) || null;
+}
+
+/* ── AUTO MISS ── */
+let punishQueue = [];
+let punishSession = {
+  interval: 0,
+  activePunishment: null,
+  elapsedMs: 0,
+  requiredMs: 0,
+  hiddenPenaltyMs: 0,
+  hiddenAt: null,
+  phrase: 'DONE',
+};
+
+function stopPunishmentVerification() {
+  if (punishSession.interval) clearInterval(punishSession.interval);
+  punishSession.interval = 0;
+  punishSession.elapsedMs = 0;
+  punishSession.requiredMs = 0;
+  punishSession.hiddenPenaltyMs = 0;
+  punishSession.hiddenAt = null;
+}
+
+function resetPunishmentUi() {
+  document.getElementById('punishProgressFill').style.width = '0%';
+  document.getElementById('punishTimer').textContent = '00:00';
+  document.getElementById('punishFocusState').textContent = 'Focus locked';
+  document.getElementById('punishFocusState').classList.remove('live');
+  document.getElementById('punishDoneBtn').disabled = true;
+  document.getElementById('punishDoneBtn').textContent = 'Finish Punishment';
+  document.getElementById('punishReadyCheck').checked = false;
+  document.getElementById('punishDoneCheck').checked = false;
+  document.getElementById('punishProofInput').value = '';
+}
+
+function fmtMMSS(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(total / 60);
+  const secs = total % 60;
+  return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+}
+
+function updatePunishmentProgress(forceComplete = false) {
+  const active = punishSession.activePunishment;
+  if (!active) return;
+  const pct = forceComplete ? 100 : Math.min(100, Math.round((punishSession.elapsedMs / punishSession.requiredMs) * 100));
+  document.getElementById('punishProgressFill').style.width = pct + '%';
+  const remaining = Math.max(0, punishSession.requiredMs - punishSession.elapsedMs);
+  document.getElementById('punishTimer').textContent = forceComplete ? 'DONE' : fmtMMSS(remaining);
+  const ready = document.getElementById('punishReadyCheck').checked;
+  const done = document.getElementById('punishDoneCheck').checked;
+  const proofText = document.getElementById('punishProofInput').value.trim().toUpperCase();
+  const canFinish = (pct >= 100 || forceComplete) && ready && done && proofText === punishSession.phrase;
+  document.getElementById('punishDoneBtn').disabled = !canFinish;
+}
+
+function handlePunishmentVisibility() {
+  if (!punishSession.activePunishment) return;
+  const stateEl = document.getElementById('punishFocusState');
+  if (document.hidden) {
+    punishSession.hiddenAt = Date.now();
+    stateEl.textContent = 'Focus lost';
+    stateEl.classList.remove('live');
+  } else {
+    if (punishSession.hiddenAt) {
+      const hiddenFor = Date.now() - punishSession.hiddenAt;
+      punishSession.hiddenPenaltyMs += hiddenFor;
+      punishSession.requiredMs += Math.min(hiddenFor, 5 * 60 * 1000);
+      punishSession.hiddenAt = null;
+      document.getElementById('punishHelp').textContent = 'Focus was lost, so extra time was added. Keep this page open until the timer and checks are complete.';
+    }
+    stateEl.textContent = 'Focus locked';
+    stateEl.classList.add('live');
+    updatePunishmentProgress();
+  }
+}
+
+function beginPunishmentSession(punishment) {
+  resetPunishmentUi();
+  punishSession.activePunishment = punishment;
+  punishSession.elapsedMs = 0;
+  punishSession.requiredMs = punishment.seconds * 1000;
+  punishSession.hiddenPenaltyMs = 0;
+  punishSession.hiddenAt = null;
+  document.getElementById('punishRankLabel').textContent = `Rank ${RANKS[punishment.rankIdx]} · ${punishment.intensity}`;
+  document.getElementById('punishProofText').textContent = punishment.proof;
+  document.getElementById('punishHelp').textContent = 'Timer only runs while this page stays in focus. Leaving the tab adds extra time.';
+  document.getElementById('punishFocusState').classList.add('live');
+  updatePunishmentProgress();
+  punishSession.interval = setInterval(() => {
+    if (!punishSession.activePunishment) return;
+    if (!document.hidden) punishSession.elapsedMs += 1000;
+    updatePunishmentProgress();
+  }, 1000);
+}
+
+function checkMissed() {
+  if (!isRoutineActiveToday()) return;
+  for (const q of getRoutine()) {
+    if (G.status[q.id]) continue;
+    if (G.missedFired[q.id]) continue;
+    const { end: en } = getRoutineWindow(q, nowTime());
+    if (nowTime() >= en) {
+      G.status[q.id] = 'missed';
+      G.missedFired[q.id] = true;
+      G.penalties += 1;
+      punishQueue.push(q.title);
+      saveG();
+    }
+  }
+  if (punishQueue.length > 0 && !document.getElementById('punishOv').classList.contains('on')) {
+    const t = punishQueue.shift();
+    showPunishModal(`BLOCK MISSED: ${t.toUpperCase()}`);
+  }
+}
+
+function showPunishModal(reason) {
+  const p = getPunishmentForRank(getRankIdx(G.totalXp));
+  document.getElementById('punishReason').textContent = reason;
+  document.getElementById('punishTask').textContent = p.label;
+  openOverlay('punishOv');
+  Sound.play('punish');
+  beginPunishmentSession(p);
+}
+function closePunishModal() {
+  stopPunishmentVerification();
+  punishSession.activePunishment = null;
+  closeOverlay('punishOv');
+  if (punishQueue.length > 0) {
+    setTimeout(() => { const t = punishQueue.shift(); showPunishModal(`BLOCK MISSED: ${t.toUpperCase()}`); }, 400);
+  }
+}
+
+function skipPunishment() {
+  if (!confirm('Skip this punishment? This will add one more penalty and save it in your history.')) return;
+  const punishmentLabel = punishSession.activePunishment ? punishSession.activePunishment.label : 'Unknown punishment';
+  G.penalties += 1;
+  G.skipHistory.unshift({
+    at: new Date().toLocaleString(),
+    punishment: punishmentLabel,
+    rank: RANKS[getRankIdx(G.totalXp)],
+  });
+  G.skipHistory = G.skipHistory.slice(0, 12);
+  saveG();
+  stopPunishmentVerification();
+  punishSession.activePunishment = null;
+  closeOverlay('punishOv');
+  render();
+  showToast('Punishment skipped. Extra penalty added.', 'teal');
+  if (punishQueue.length > 0) {
+    setTimeout(() => { const t = punishQueue.shift(); showPunishModal(`BLOCK MISSED: ${t.toUpperCase()}`); }, 400);
+  }
+}
+
+function completePunishmentProof() {
+  if (document.getElementById('punishDoneBtn').disabled) return;
+  updatePunishmentProgress(true);
+  stopPunishmentVerification();
+  punishSession.activePunishment = null;
+  closeOverlay('punishOv');
+  showToast('Punishment marked complete.', 'green');
+  if (punishQueue.length > 0) {
+    setTimeout(() => { const t = punishQueue.shift(); showPunishModal(`BLOCK MISSED: ${t.toUpperCase()}`); }, 400);
+  }
+}
+
+/* ── COMPLETE ── */
+function completeQuest(q) {
+  if (!q) return;
+  const p = phase(q);
+  if (p === 'waiting') {
+    const { start } = getRoutineWindow(q, nowTime());
+    const d = Math.max(0, start - nowTime());
+    document.getElementById('earlyMsg').textContent =
+      `"${q.title}" opens at ${q.start}. Come back in ${fmtCountdown(d)}.`;
+    openOverlay('earlyOv'); Sound.play('error'); return;
+  }
+  if (p === 'open') {
+    G.status[q.id] = 'done';
+    G.missedFired[q.id] = true;
+    G.totalXp += q.xp; G.todayXp += q.xp; G.questsDone += 1;
+    const wk = getWeekKey();
+    G.weeklyXp[wk] = (G.weeklyXp[wk] || 0) + q.xp;
+    document.getElementById('sucIcon').textContent  = q.icon;
+    document.getElementById('sucTitle').textContent = q.title.toUpperCase() + ' COMPLETE';
+    document.getElementById('sucSub').textContent   = `+${q.xp} XP — ${q.note}`;
+    openOverlay('completeOv');
+    Sound.play('complete');
+    levelCheck(); allCheck(); saveG(); render(); return;
+  }
+  showToast('⚠ Time window closed.', 'red');
+}
+
+function tryComplete() {
+  if (!isRoutineActiveToday()) {
+    showToast('Routine goes live tomorrow. No penalties today.', 'teal');
+    return;
+  }
+  const q = focusQuest();
+  if (!q) { showToast('No active routine block right now.'); return; }
+  completeQuest(q);
+}
+
+function tryCompleteById(id) {
+  if (!isRoutineActiveToday()) {
+    showToast('Routine goes live tomorrow. No penalties today.', 'teal');
+    return;
+  }
+  completeQuest(getQuestById(id));
+}
+
+function resetRoutineForm() {
+  document.getElementById('routineEditId').value = '';
+  document.getElementById('routineTitle').value = '';
+  document.getElementById('routineIcon').value = '';
+  document.getElementById('routineStart').value = '09:00';
+  document.getElementById('routineEnd').value = '10:00';
+  document.getElementById('routineXp').value = '40';
+  document.getElementById('routineNote').value = '';
+}
+
+function editRoutineItem(id) {
+  const item = getRoutine().find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('routineEditId').value = item.id;
+  document.getElementById('routineTitle').value = item.title;
+  document.getElementById('routineIcon').value = item.icon;
+  document.getElementById('routineStart').value = item.start24 || to24Hour(item.start);
+  document.getElementById('routineEnd').value = item.end24 || to24Hour(item.end);
+  document.getElementById('routineXp').value = String(item.xp);
+  document.getElementById('routineNote').value = item.note || '';
+  showToast('Editing routine block.', 'teal');
+}
+
+function saveRoutineItem() {
+  const editId = document.getElementById('routineEditId').value.trim();
+  const title = document.getElementById('routineTitle').value.trim();
+  const icon = document.getElementById('routineIcon').value.trim() || '🗓️';
+  const start24 = document.getElementById('routineStart').value;
+  const end24 = document.getElementById('routineEnd').value;
+  const xp = parseInt(document.getElementById('routineXp').value, 10) || 40;
+  const note = document.getElementById('routineNote').value.trim() || 'Stay consistent and keep moving.';
+
+  if (!title) { showToast('Add a routine title first.', 'red'); return; }
+  if (!start24 || !end24) { showToast('Set both start and end time.', 'red'); return; }
+  if (start24 === end24) { showToast('Start and end time cannot be the same.', 'red'); return; }
+
+  const routine = getRoutine();
+  const candidate = normalizeRoutineItem({ id: editId || makeRoutineId(), title, icon, start24, end24, xp, note });
+
+  const index = routine.findIndex(item => item.id === candidate.id);
+  if (index >= 0) routine[index] = candidate;
+  else routine.push(candidate);
+
+  G.routine = sortRoutineItems(routine);
+  setRoutineEffectiveTomorrow();
+  saveG();
+  resetRoutineForm();
+  render();
+  renderRoutineManager();
+  showToast(index >= 0 ? 'Routine block updated. Goes live tomorrow.' : 'Routine block added. Goes live tomorrow.', 'green');
+  Sound.play(index >= 0 ? 'unlock' : 'click');
+}
+
+function deleteRoutineItem(id) {
+  const item = getRoutine().find(x => x.id === id);
+  if (!item) return;
+  if (G.status[id] === 'done') {
+    G.totalXp = Math.max(0, G.totalXp - item.xp);
+    G.todayXp = Math.max(0, G.todayXp - item.xp);
+    G.questsDone = Math.max(0, (G.questsDone || 0) - 1);
+    const wk = getWeekKey();
+    G.weeklyXp[wk] = Math.max(0, (G.weeklyXp[wk] || 0) - item.xp);
+  }
+  delete G.status[id];
+  delete G.missedFired[id];
+  G.routine = getRoutine().filter(x => x.id !== id);
+  if (G.routine.length === 0) {
+    G.routineEffectiveDate = null;
+  } else {
+    setRoutineEffectiveTomorrow();
+  }
+  saveG();
+  render();
+  renderRoutineManager();
+  showToast('Routine block removed.', 'teal');
+}
+
+function renderRoutineManager() {
+  const list = document.getElementById('routineManagerList');
+  const routine = getRoutine();
+  list.innerHTML = '';
+  if (!routine.length) {
+    list.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-align:center;padding:14px">No routine blocks yet. Build your first one above.</div>';
+    return;
+  }
+  routine.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'routine-manage-item';
+    el.innerHTML = `
+      <div class="rm-icon">${item.icon}</div>
+      <div>
+        <div class="rm-title">${item.title}</div>
+        <div class="rm-meta">${item.start} → ${item.end} · ${item.xp} XP</div>
+        <div class="rm-note">${item.note}</div>
+      </div>
+      <div class="rm-actions">
+        <button class="btn btn-ghost" type="button" onclick="editRoutineItem('${item.id}')">Edit</button>
+        <button class="btn btn-danger" type="button" onclick="deleteRoutineItem('${item.id}')">Delete</button>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+/* ── RENDER ── */
+function render() {
+  const n  = nowTime();
+  const h  = n.getHours(), m = n.getMinutes(), s = n.getSeconds();
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  const ap  = h < 12 ? 'AM' : 'PM';
+  document.getElementById('clock').textContent =
+    `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ap}`;
+  const D=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('clockDate').textContent =
+    `${D[n.getDay()]} — ${String(n.getDate()).padStart(2,'0')} ${M[n.getMonth()]} ${n.getFullYear()}`;
+
+  const ri = getRankIdx(G.totalXp);
+  const routine = getRoutine();
+  document.getElementById('sXp').textContent  = G.totalXp;
+  document.getElementById('sLvl').textContent  = G.level;
+  document.getElementById('sStr').textContent  = G.streak + '🔥';
+  document.getElementById('sRank').textContent = RANKS[ri];
+  document.getElementById('sPen').textContent  = G.penalties;
+  document.getElementById('todayXp').textContent = G.todayXp;
+  document.getElementById('totalXp').textContent = G.totalXp;
+  document.getElementById('penCard').textContent  = G.penalties;
+  document.getElementById('routineCountCard').textContent = routine.length;
+  document.getElementById('routineXpCard').textContent = totalRoutineXp();
+
+  /* Nav */
+  const meta = getMeta();
+  document.getElementById('navAv').textContent   = meta.avatar || '⚔️';
+  document.getElementById('navName').textContent  = currentUser;
+  document.getElementById('navRank').textContent  = 'RANK ' + RANKS[ri];
+
+  /* Banner */
+  const fq  = focusQuest();
+  const btn = document.getElementById('completeBtn');
+  if (!routine.length) {
+    document.getElementById('abIcon').textContent = '🗓️';
+    document.getElementById('abName').textContent = 'CREATE YOUR PERSONAL TIMETABLE';
+    document.getElementById('abTime').textContent = 'Add your first routine block in Routine Studio.';
+    document.getElementById('abCd').textContent   = 'Your day starts when you design it.';
+    document.getElementById('abCd').className = 'ab-cd cd-wait';
+    btn.style.display = 'none';
+  } else if (!isRoutineActiveToday()) {
+    document.getElementById('abIcon').textContent = '📅';
+    document.getElementById('abName').textContent = 'ROUTINE STARTS TOMORROW';
+    document.getElementById('abTime').textContent = `Blocks created: ${routine.length} • Punishments begin next day`;
+    document.getElementById('abCd').textContent   = 'You can review and maintain your timetable today without penalties.';
+    document.getElementById('abCd').className = 'ab-cd cd-wait';
+    btn.style.display = 'none';
+  } else if (fq) {
+    const p = phase(fq);
+    const { start: st, end: en } = getRoutineWindow(fq, nowTime());
+    document.getElementById('abIcon').textContent = fq.icon;
+    document.getElementById('abName').textContent = fq.title;
+    document.getElementById('abTime').textContent = `${fq.start}  →  ${fq.end}`;
+    const cdEl = document.getElementById('abCd');
+    if (p === 'waiting') {
+      const d = Math.max(0, st - nowTime());
+      cdEl.textContent = `⏳ Opens in ${fmtCountdown(d)}`; cdEl.className = 'ab-cd cd-wait';
+      btn.disabled = true; btn.textContent = 'NOT YET ⏳';
+    } else {
+      const d = Math.max(0, en - nowTime());
+      cdEl.textContent = `✅ OPEN — closes in ${fmtCountdown(d)}`; cdEl.className = 'ab-cd cd-open';
+      btn.disabled = false; btn.textContent = 'COMPLETE ✓';
+    }
+    btn.style.display = '';
+  } else {
+    const allDone = routine.length > 0 && routine.every(q => G.status[q.id] === 'done');
+    document.getElementById('abIcon').textContent = allDone ? '🏆' : '🌙';
+    document.getElementById('abName').textContent = allDone ? 'ALL ROUTINE BLOCKS COMPLETE' : 'NO ACTIVE BLOCK';
+    document.getElementById('abTime').textContent = '';
+    document.getElementById('abCd').textContent   = '';
+    btn.style.display = 'none';
+  }
+
+  /* Progress bar */
+  const done = routine.filter(q => G.status[q.id] === 'done').length;
+  const total = Math.max(routine.length, 1);
+  document.getElementById('progBar').style.width = (done / total * 100) + '%';
+  document.getElementById('progDone').textContent  = done + ' done';
+  document.getElementById('progTotal').textContent = '/ ' + routine.length + ' blocks';
+
+  /* Quest list */
+  const list = document.getElementById('questList');
+  list.innerHTML = '';
+  if (!routine.length) {
+    list.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);text-align:center;padding:18px">Your routine is empty. Add your first block in Routine Studio.</div>';
+    return;
+  }
+  routine.forEach((q, i) => {
+    const p  = phase(q);
+    const si = p==='done'?'✅': p==='missed'?'❌': p==='open'?'▶': p==='waiting'?'⏸': p==='scheduled'?'🗓️':'🔒';
+    let action = '';
+    let tag = '';
+    if (p === 'scheduled') {
+      tag = `<span class="tag wait">STARTS TOMORROW</span>`;
+    } else if (p === 'open') {
+      const { end } = getRoutineWindow(q, nowTime());
+      const d = Math.max(0, end - nowTime());
+      tag = `<span class="tag open">OPEN · ${fmtCountdown(d)}</span>`;
+      action = `<button class="btn btn-success" type="button" style="padding:8px 14px;font-size:10px" onclick="tryCompleteById('${q.id}')">Done</button>`;
+    } else if (p === 'waiting') {
+      const { start } = getRoutineWindow(q, nowTime());
+      const d = Math.max(0, start - nowTime());
+      tag = `<span class="tag wait">in ${fmtCountdown(d)}</span>`;
+      action = `<button class="btn btn-ghost" type="button" style="padding:8px 14px;font-size:10px" onclick="tryCompleteById('${q.id}')">Open Later</button>`;
+    } else if (p === 'missed') {
+      tag = `<span class="tag miss">MISSED</span>`;
+    } else if (p === 'done') {
+      tag = `<span class="tag done">DONE</span>`;
+    }
+    const el = document.createElement('div');
+    el.className = `quest-item s-${p}`;
+    el.innerHTML = `
+      <div class="qi-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="qi-icon">${q.icon}</div>
+      <div class="qi-det">
+        <div class="qi-title">${q.title} ${tag}</div>
+        <div class="qi-range">${q.start} → ${q.end} · ${q.note}</div>
+      </div>
+      <div class="qi-xp">+${q.xp} XP</div>
+      ${action}
+      <div class="qi-status">${si}</div>`;
+    list.appendChild(el);
+  });
+}
+
+/* ── LEVEL / ALL CHECK ── */
+function levelCheck() {
+  let lv = 1;
+  for (let i = RANK_XP.length-1; i >= 0; i--) { if (G.totalXp >= RANK_XP[i]) { lv = i+1; break; } }
+  if (lv > G.level) {
+    G.level = lv;
+    showAchievement('⬆️', `LEVEL UP — LEVEL ${G.level}`);
+    Sound.play('levelup');
+  }
+}
+function allCheck() {
+  if (!isRoutineActiveToday()) return;
+  const routine = getRoutine();
+  const done = routine.filter(q => G.status[q.id] === 'done').length;
+  if (routine.length && done === routine.length) {
+    G.streak += 1;
+    const today = new Date().toISOString().slice(0,10);
+    G.history[today] = { done: routine.length, total: routine.length };
+    showAchievement('🏆', 'ALL ROUTINE BLOCKS COMPLETE!');
+    Sound.play('levelup');
+    saveG();
+  }
+}
+
+/* ── DAILY RESET ── */
+function checkDaily() {
+  const today = new Date().toDateString();
+  if (G.lastDate && G.lastDate !== today) {
+    const routine = getRoutine();
+    const routineWasActive = G.routineEffectiveDate && new Date(G.lastDate).toISOString().slice(0,10) >= G.routineEffectiveDate;
+    const doneCnt = routineWasActive ? routine.filter(q => G.status[q.id] === 'done').length : 0;
+    const dateKey = new Date(G.lastDate).toISOString().slice(0,10);
+    G.history[dateKey] = { done: doneCnt, total: routineWasActive ? routine.length : 0 };
+    if (routineWasActive && doneCnt < routine.length) G.streak = 0;
+    const { carryStatus, carryMissed } = getCarryOverOvernightState();
+    G.status = carryStatus;
+    G.missedFired = carryMissed;
+    G.todayXp = 0;
+    G.penalties = 0;
+    G.daysActive = (G.daysActive || 0) + 1;
+  }
+  if (!G.lastDate) G.daysActive = (G.daysActive || 0) + 1;
+  G.lastDate = today;
+  saveG();
+}
+
+function resetDay() {
+  if (!confirm('Reset all routine blocks for today?')) return;
+  G.status = {}; G.missedFired = {}; G.todayXp = 0; G.penalties = 0;
+  punishQueue = [];
+  saveG(); render(); renderRoutineManager();
+  showToast('🌅 Day reset. Rise again, Warrior.', 'teal');
+}
+
+function doLogout() {
+  if (!confirm('Log out of the system?')) return;
+  clearActiveUser(); window.location.href = 'login.html';
+}
+
+/* ── PROFILE ── */
+let editAvatarSelected = '';
+
+function openProfile() {
+  const meta = getMeta();
+  const ri   = getRankIdx(G.totalXp);
+  document.getElementById('pmAv').textContent   = meta.avatar || '⚔️';
+  document.getElementById('pmName').textContent  = currentUser;
+  document.getElementById('pmBio').textContent   = meta.bio || 'A warrior on the rise.';
+  document.getElementById('pmBadge').textContent = 'RANK ' + RANKS[ri];
+  document.getElementById('pmBadge').style.color = RANK_COLORS[ri] === '#d4a017' ? '#000' : '#000';
+  document.getElementById('pmJoined').textContent = 'JOINED ' + (meta.joinDate || '—');
+  document.getElementById('editName').value = currentUser;
+  document.getElementById('editBio').value  = meta.bio || '';
+  editAvatarSelected = meta.avatar || AVATARS[0];
+
+  /* Stats grid */
+  const routine = getRoutine();
+  const grid = document.getElementById('pmStatsGrid');
+  const stats = [
+    { v: G.totalXp,            l: 'Total XP',     cls:'teal' },
+    { v: G.level,              l: 'Level',         cls:'' },
+    { v: G.streak + '🔥',     l: 'Day Streak',    cls:'green' },
+    { v: G.questsDone || 0,   l: 'Blocks Done', cls:'' },
+    { v: G.penalties,          l: 'Penalties',     cls:'crimson' },
+    { v: G.skipHistory.length, l: 'Skips Logged',  cls:'crimson' },
+  ];
+  grid.innerHTML = stats.map(s =>
+    `<div class="pm-stat"><div class="big-num ${s.cls}">${s.v}</div><div class="big-lbl">${s.l}</div></div>`
+  ).join('');
+
+  /* Rank bar */
+  const curXp = RANK_XP[ri], nxtXp = RANK_XP[ri+1] || RANK_XP[ri];
+  const pct = ri >= RANK_XP.length-1 ? 100 : Math.min(100, (G.totalXp-curXp)/(nxtXp-curXp)*100);
+  document.getElementById('pmRankBar').style.width = pct + '%';
+  document.getElementById('pmXpCur').textContent = G.totalXp + ' XP';
+  document.getElementById('pmXpNxt').textContent = ri >= RANK_XP.length-1
+    ? 'MAX RANK — ETERNAL YODHA'
+    : `${nxtXp} XP → RANK ${RANKS[ri+1]}`;
+
+  /* Weekly chart */
+  buildWeekChart();
+
+  /* History */
+  buildHistory();
+  buildSkipHistory();
+
+  /* Avatar grid */
+  buildAvatarGrid('editAvGrid', editAvatarSelected, av => { editAvatarSelected = av; });
+
+  openOverlay('profileOv');
+}
+
+function buildWeekChart() {
+  const chart = document.getElementById('weekChart');
+  chart.innerHTML = '';
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const vals = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = getWeekKey(d);
+    /* Sum XP earned on that specific day from weeklyXp — approximate by history */
+    const hKey = d.toISOString().slice(0,10);
+    const hRec = (G.history || {})[hKey];
+    const xp   = hRec ? hRec.done * 44 : (i === 0 ? G.todayXp : 0);
+    vals.push({ day: DAYS[d.getDay()], xp });
+  }
+  const maxXp = Math.max(...vals.map(v => v.xp), 1);
+  vals.forEach(v => {
+    const pct = (v.xp / maxXp) * 100;
+    const el = document.createElement('div');
+    el.className = 'week-bar-wrap';
+    el.innerHTML = `
+      <div class="week-xp">${v.xp ? v.xp : ''}</div>
+      <div class="week-bar-inner">
+        <div class="week-bar ${v.xp===0?'zero':''}" style="height:${pct}%"></div>
+      </div>
+      <div class="week-day">${v.day}</div>`;
+    chart.appendChild(el);
+  });
+}
+
+function buildHistory() {
+  const strip = document.getElementById('histStrip');
+  strip.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0,10);
+    const rec = (G.history || {})[key];
+    const el  = document.createElement('div');
+    const day = String(d.getDate()).padStart(2,'0');
+    if (rec) {
+      if (rec.done === rec.total) { el.className = 'hday perfect'; el.innerHTML = `<span>${day}</span><span>✓</span>`; }
+      else if (rec.done > 0)     { el.className = 'hday partial'; el.innerHTML = `<span>${day}</span><span>${rec.done}/${rec.total}</span>`; }
+      else                       { el.className = 'hday failed';  el.innerHTML = `<span>${day}</span><span>✗</span>`; }
+    } else {
+      el.className = 'hday';
+      el.innerHTML = `<span>${day}</span>`;
+    }
+    strip.appendChild(el);
+  }
+}
+
+function buildSkipHistory() {
+  const wrap = document.getElementById('skipHistoryList');
+  wrap.innerHTML = '';
+  if (!G.skipHistory.length) {
+    wrap.innerHTML = '<div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);padding:10px 0">No punishment skips logged.</div>';
+    return;
+  }
+  G.skipHistory.slice(0, 6).forEach(entry => {
+    const el = document.createElement('div');
+    el.style.cssText = 'background:#05040e;border:1px solid var(--border);border-radius:10px;padding:10px 12px;';
+    el.innerHTML = `
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--crimson2);letter-spacing:1px">${entry.rank} · SKIPPED</div>
+      <div style="font-family:var(--font-body);font-size:14px;color:var(--white);font-weight:600;margin-top:2px">${entry.punishment}</div>
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-top:3px">${entry.at}</div>`;
+    wrap.appendChild(el);
+  });
+}
+
+function saveProfile() {
+  const newName = normalizeUsername(document.getElementById('editName').value);
+  const newBio  = document.getElementById('editBio').value.trim();
+  const users   = getUsers();
+
+  /* Name change */
+  if (newName && newName !== currentUser) {
+    if (newName.length < 3) { showToast('Name must be 3+ characters.','red'); return; }
+    if (users[newName]) { showToast('That name is taken.','red'); return; }
+    users[newName] = { ...users[currentUser], gameData: G };
+    delete users[currentUser];
+    saveUsers(users);
+    setActiveUser(newName);
+    showToast('Profile saved! Reloading...', 'green');
+    setTimeout(() => window.location.reload(), 800);
+    return;
+  }
+
+  /* Avatar / bio change */
+  users[currentUser].avatar = editAvatarSelected;
+  users[currentUser].bio    = newBio || users[currentUser].bio;
+  saveUsers(users);
+  closeOverlay('profileOv');
+  render();
+  showToast('✓ Profile updated!', 'green');
+  Sound.play('unlock');
+}
+
+/* ── INIT ── */
+document.getElementById('punishReadyCheck').addEventListener('change', () => updatePunishmentProgress());
+document.getElementById('punishDoneCheck').addEventListener('change', () => updatePunishmentProgress());
+document.getElementById('punishProofInput').addEventListener('input', () => updatePunishmentProgress());
+document.addEventListener('visibilitychange', handlePunishmentVisibility);
+
+let qi = Math.floor(Math.random() * QUOTES.length);
+function rotateQuote() { document.getElementById('quoteEl').textContent = QUOTES[qi]; qi = (qi+1) % QUOTES.length; }
+
+loadG();
+checkDaily();
+render();
+renderRoutineManager();
+resetRoutineForm();
+rotateQuote();
+setInterval(rotateQuote, 30000);
+setInterval(() => { checkMissed(); render(); }, 1000);
+</script>
+</body>
+</html>
